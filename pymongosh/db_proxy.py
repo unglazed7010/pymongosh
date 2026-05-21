@@ -9,7 +9,7 @@ class DBProxy:
             raise Exception("No database selected. Use 'use <database_name>' to select a database")
         
         # Handle database-level commands
-        if name in ['createUser', 'createRole', 'dropUser', 'dropRole', 'grantRolesToUser', 'revokeRolesFromUser', 'getUser', 'dropDatabase']:
+        if name in ['createUser', 'addUser', 'createRole', 'dropUser', 'dropRole', 'grantRolesToUser', 'revokeRolesFromUser', 'getUser', 'dropDatabase', 'runCommand']:
             return getattr(self, name)
         
         return MethodProxy(self.mongo_shell.db, name)
@@ -78,6 +78,8 @@ class DBProxy:
         except Exception as e:
             return {"ok": 0, "error": str(e)}
         
+    addUser = createUser
+
     def runCommand(self, command):
         try:
             result = self.mongo_shell.db.command(command)

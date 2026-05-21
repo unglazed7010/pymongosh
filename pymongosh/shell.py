@@ -102,21 +102,23 @@ class InteractiveShell:
     def process_db_commands(self, command):
         command = command[3:]  # Remove the `db.` part
         parts = command.split('.', 1)
-        if len(parts) == 1:
-            method_name, args_json = parts[0].split('(', 1)
-            args_json = args_json.rstrip(')')
-            args = json.loads('[' + args_json + ']')
-            method = getattr(self.db, method_name)
-            result = method(*args)
-        else:
-            collection_name, method_call = parts
-            method_name, args_json = method_call.split('(', 1)
-            args_json = args_json.rstrip(')')
-            args = json.loads('[' + args_json + ']')
-            collection = getattr(self.db, collection_name)
-            method = getattr(collection, method_name)
-            result = method(*args)
-        return result
+        try:
+            if len(parts) == 1:
+                method_name, args_json = parts[0].split('(', 1)
+                args_json = args_json.rstrip(')')
+                args = json.loads('[' + args_json + ']')
+                method = getattr(self.db, method_name)
+                return method(*args)
+            else:
+                collection_name, method_call = parts
+                method_name, args_json = method_call.split('(', 1)
+                args_json = args_json.rstrip(')')
+                args = json.loads('[' + args_json + ']')
+                collection = getattr(self.db, collection_name)
+                method = getattr(collection, method_name)
+                return method(*args)
+        except ValueError:
+            return f"Invalid syntax. Missing parentheses? Try: db.{command}()"
 
     def read_command(self):
         multiline_input = ""

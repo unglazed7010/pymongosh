@@ -2,6 +2,7 @@ import unittest
 from pymongo import MongoClient
 from pymongosh.mongo_shell import MongoShell
 from pymongosh.db_proxy import DBProxy
+from pymongosh.shell import InteractiveShell
 import json
 
 class TestDBProxy(unittest.TestCase):
@@ -99,6 +100,35 @@ class TestDBProxy(unittest.TestCase):
         result = self.mongo_shell.insert_document('testcol', '{not valid json}')
         self.assertIsInstance(result, str)
         self.assertIn("Invalid JSON format", result)
+
+    def test_run_command_via_db_proxy(self):
+        result = self.db_proxy.runCommand({"ping": 1})
+        self.assertEqual(result.get("ok"), 1.0)
+
+
+class TestInteractiveShell(unittest.TestCase):
+    def setUp(self):
+        uri = "mongodb://localhost:27017"
+        self.client = MongoClient(uri)
+        self.client.drop_database('testdb')
+        self.mongo_shell = MongoShell(uri)
+        self.mongo_shell.use_database('testdb')
+        self.shell = InteractiveShell(self.mongo_shell)
+
+    def tearDown(self):
+        self.client.drop_database('testdb')
+        self.mongo_shell.close()
+
+    def test_process_db_commands_missing_parens_db_level(self):
+        result = self.shell.process_db_commands('db.dropDatabase')
+        self.assertIsInstance(result, str)
+        self.assertIn("Invalid syntax", result)
+
+    def test_process_db_commands_missing_parens_collection_level(self):
+        result = self.shell.process_db_commands('db.myCol.drop')
+        self.assertIsInstance(result, str)
+        self.assertIn("Invalid syntax", result)
+
 
 if __name__ == '__main__':
     unittest.main()
