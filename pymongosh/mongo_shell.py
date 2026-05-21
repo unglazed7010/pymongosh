@@ -74,7 +74,7 @@ class MongoShell:
             document_dict = json.loads(document, object_hook=self.bson_object_hook)
             collection = self.db[collection]
             result = collection.insert_one(document_dict)
-            return {'_id', str(result.inserted_id)}
+            return {'_id': str(result.inserted_id)}
         
         except PyMongoError as e:
             return f'Error inserting document: {str(e)}'

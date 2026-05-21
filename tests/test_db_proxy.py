@@ -82,5 +82,23 @@ class TestDBProxy(unittest.TestCase):
         result = self.db_proxy.dropDatabase()
         self.assertEqual(result.get("ok"), 1.0)
 
+    def test_insert_document_returns_dict_with_id(self):
+        result = self.mongo_shell.insert_document('testcol', '{"name": "Alice", "age": 30}')
+        self.assertIsInstance(result, dict, "insert_document must return a dict, not a set")
+        self.assertIn('_id', result)
+        self.assertIsInstance(result['_id'], str)
+
+    def test_insert_document_no_db_selected(self):
+        shell = MongoShell("mongodb://localhost:27017")
+        result = shell.insert_document('testcol', '{"name": "Bob"}')
+        self.assertIsInstance(result, str)
+        self.assertIn("No database selected", result)
+        shell.close()
+
+    def test_insert_document_invalid_json(self):
+        result = self.mongo_shell.insert_document('testcol', '{not valid json}')
+        self.assertIsInstance(result, str)
+        self.assertIn("Invalid JSON format", result)
+
 if __name__ == '__main__':
     unittest.main()
